@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
+<meta name="description" content="Eine einfache Spielesammlung mit sechs Spielen.">
+<title>Meine Spiele</title>
+<style>
+:root{
+  --bg:#080b09;--panel:#101511;--panel-2:#141b16;--panel-3:#1a231c;
+  --line:rgba(222,255,229,.10);--line-strong:rgba(222,255,229,.18);
+  --text:#edf5ee;--muted:#87968a;--faint:#526055;--green:#b7ff72;--green-2:#84d94e;
+  --green-dim:rgba(183,255,114,.12);--red:#ff7777;--yellow:#f6d879;
+  --shadow:0 24px 80px rgba(0,0,0,.35);--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-2;pointer-events:none;filter:blur(100px);opacity:.2;animation:drift 18s ease-in-out infinite alternate}
+body:before{width:42vw;height:42vw;min-width:380px;min-height:380px;left:-15vw;top:-18vw;background:radial-gradient(circle,#3f7b35 0%,transparent 68%)}
+body:after{width:44vw;height:44vw;min-width:420px;min-height:420px;right:-20vw;bottom:-24vw;background:radial-gradient(circle,#24583a 0%,transparent 68%);animation-delay:-8s}
+button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button:disabled{opacity:.42;cursor:not-allowed}
+::selection{background:var(--green);color:#071006}
+@keyframes drift{from{transform:translate3d(-2%,0,0) scale(.92)}to{transform:translate3d(4%,5%,0) scale(1.12)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(183,255,114,.0)}50%{box-shadow:0 0 0 8px rgba(183,255,114,.05)}}
+@keyframes blink{50%{opacity:.3}}
+.app{max-width:1600px;margin:0 auto;padding:0 34px 40px;position:relative}
+.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-weight:850;letter-spacing:.13em;font-size:13px}
+.brand-mark{width:34px;height:34px;border:1px solid var(--green);display:grid;place-items:center;color:var(--green);font:800 17px var(--mono);box-shadow:inset 0 0 20px rgba(183,255,114,.08)}
+.brand span:last-child{display:flex;flex-direction:column;gap:2px}.brand small{font:10px var(--mono);color:var(--muted);letter-spacing:.18em}
+.top-actions{display:flex;align-items:center;gap:12px}.status-chip,.profile-chip{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);background:rgba(16,21,17,.62);backdrop-filter:blur(18px);font:11px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.status-dot{width:6px;height:6px;background:var(--green);box-shadow:0 0 12px var(--green)}
+.profile-dot{width:23px;height:23px;display:grid;place-items:center;background:var(--green);color:#0a1009;font:800 11px var(--mono)}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:rgba(16,21,17,.7);color:var(--muted);display:grid;place-items:center;transition:.2s}
+.icon-btn:hover{border-color:var(--green);color:var(--green);background:var(--green-dim)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:38px;padding-top:30px}
+.sidebar{padding:9px 0 0;position:sticky;top:24px;align-self:start}
+.side-label{font:10px var(--mono);letter-spacing:.18em;color:var(--faint);margin:0 0 13px 12px;text-transform:uppercase}
+.nav-list{display:grid;gap:4px;margin-bottom:32px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid transparent;background:transparent;color:var(--muted);text-align:left;font-size:13px;transition:.18s}
+.nav-btn .nav-icon{width:20px;text-align:center;color:var(--faint);font:15px var(--mono)}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.025)}
+.nav-btn.active{background:var(--green-dim);border-color:rgba(183,255,114,.18);color:var(--green)}
+.nav-btn.active .nav-icon{color:var(--green)}
+.sidebar-note{border:1px solid var(--line);background:rgba(16,21,17,.55);padding:15px;margin-top:30px;backdrop-filter:blur(16px)}
+.sidebar-note .tiny{font:9px var(--mono);color:var(--green);letter-spacing:.17em}
+.sidebar-note p{font-size:11px;line-height:1.55;color:var(--muted);margin:10px 0 0}
+.content{min-width:0;animation:rise .35s ease both}
+.eyebrow{font:10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--green)}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(112deg,rgba(20,29,21,.94),rgba(12,17,13,.76));padding:36px 38px;min-height:250px;display:flex;align-items:center;justify-content:space-between;gap:30px;backdrop-filter:blur(24px);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:420px;height:420px;right:5%;top:-90%;background:radial-gradient(circle,rgba(183,255,114,.14),transparent 68%);filter:blur(12px);pointer-events:none}
+.hero-copy{position:relative;z-index:1;max-width:580px}.hero h1{font-size:clamp(34px,5vw,62px);line-height:.98;letter-spacing:-.065em;margin:15px 0 17px;font-weight:800}.hero h1 em{font-style:normal;color:var(--green)}
+.hero p{color:var(--muted);font-size:13px;line-height:1.7;max-width:430px;margin:0}
+.hero-actions{display:flex;gap:10px;margin-top:25px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:rgba(255,255,255,.035);padding:12px 16px;font-size:11px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#0a1008}.btn.primary:hover{background:#d0ff9e;box-shadow:0 8px 26px rgba(183,255,114,.15)}
+.btn.ghost{background:transparent}.btn.small{padding:9px 11px;font-size:10px}.btn.danger{border-color:rgba(255,119,119,.3);color:var(--red)}
+.hero-art{position:relative;z-index:1;width:245px;height:180px;flex:0 0 245px;display:grid;place-items:center}
+.art-frame{width:175px;height:150px;border:1px solid rgba(183,255,114,.28);transform:rotate(-8deg);display:grid;place-items:center;position:relative;background:linear-gradient(135deg,rgba(183,255,114,.08),rgba(255,255,255,.015));box-shadow:0 0 60px rgba(183,255,114,.08),inset 0 0 40px rgba(183,255,114,.035)}
+.art-frame:before,.art-frame:after{content:"";position:absolute;border:1px solid rgba(183,255,114,.16);inset:12px;transform:rotate(8deg)}.art-frame:after{inset:25px;transform:rotate(-15deg)}
+.art-symbol{font:800 68px var(--mono);color:var(--green);text-shadow:0 0 28px rgba(183,255,114,.45);transform:rotate(8deg);z-index:1}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0 34px}
+.metric{border:1px solid var(--line);background:rgba(16,21,17,.66);padding:16px 18px;backdrop-filter:blur(16px);min-width:0}
+.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase}.metric-top b{font-weight:400;color:var(--green)}
+.metric-value{font:700 25px var(--mono);letter-spacing:-.06em;margin-top:13px}.metric-foot{font-size:10px;color:var(--muted);margin-top:5px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 15px}.section-head h2{font-size:18px;letter-spacing:-.035em;margin:5px 0 0}.section-head p{font-size:11px;color:var(--muted);margin:0}
+.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.game-card{position:relative;overflow:hidden;min-height:194px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(21,29,23,.9),rgba(13,18,14,.86));padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .22s,border-color .22s,background .22s;backdrop-filter:blur(16px)}
+.game-card:hover{transform:translateY(-4px);border-color:rgba(183,255,114,.42);background:linear-gradient(145deg,rgba(28,42,29,.95),rgba(14,20,15,.9))}
+.card-top{display:flex;justify-content:space-between;align-items:start}.game-icon{height:42px;width:42px;display:grid;place-items:center;border:1px solid rgba(183,255,114,.2);color:var(--green);font:19px var(--mono);background:rgba(183,255,114,.06)}
+.game-tag{font:9px var(--mono);color:var(--faint);letter-spacing:.12em;text-transform:uppercase}.game-card h3{margin:22px 0 5px;font-size:16px;letter-spacing:-.03em}.game-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5;max-width:230px}.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--faint);font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.card-play{color:var(--green);font-size:15px;transition:transform .2s}.game-card:hover .card-play{transform:translateX(4px)}
+.lower-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:13px;margin-top:26px}.panel{border:1px solid var(--line);background:rgba(16,21,17,.66);padding:21px;backdrop-filter:blur(16px)}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.panel-head h3{font-size:13px;margin:0}.panel-head span{font:9px var(--mono);color:var(--green);letter-spacing:.12em}.continue-row{display:flex;align-items:center;gap:14px}.continue-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(183,255,114,.2);color:var(--green);font:20px var(--mono)}.continue-info{flex:1;min-width:0}.continue-info strong{display:block;font-size:12px}.continue-info small{color:var(--muted);font-size:10px;display:block;margin-top:4px}.empty-state{color:var(--muted);font-size:11px;line-height:1.6}
+.game-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.game-title-wrap{display:flex;align-items:center;gap:14px;min-width:0}.game-title-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(183,255,114,.25);background:var(--green-dim);color:var(--green);font:20px var(--mono);flex:0 0 auto}.game-title-wrap h1{font-size:clamp(21px,3vw,30px);letter-spacing:-.05em;margin:4px 0 0}.game-title-wrap p{font-size:10px;color:var(--muted);margin:4px 0 0}.game-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}.play-panel{border:1px solid var(--line);background:rgba(15,21,16,.82);padding:24px;min-height:430px;backdrop-filter:blur(20px);position:relative;overflow:hidden}.play-panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(183,255,114,.05),transparent 58%)}.play-inner{position:relative;z-index:1}.info-panel{border:1px solid var(--line);background:rgba(15,21,16,.7);padding:19px;backdrop-filter:blur(18px)}.info-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.13em;margin:0 0 15px}.info-panel p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}.info-panel .rule{height:1px;background:var(--line);margin:17px 0}.info-stat{display:flex;justify-content:space-between;gap:12px;margin:10px 0;font:10px var(--mono);color:var(--muted)}.info-stat strong{color:var(--text);font-weight:650}
+.game-statbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:19px}.game-stat{border:1px solid var(--line);background:rgba(255,255,255,.02);padding:10px 12px;min-width:95px}.game-stat span{display:block;font:9px var(--mono);color:var(--faint);letter-spacing:.12em;text-transform:uppercase}.game-stat strong{display:block;font:700 18px var(--mono);margin-top:6px;color:var(--green)}
+/* Number Match */
+.number-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.number-status{font:10px var(--mono);color:var(--muted)}.number-status b{color:var(--green);font-weight:600}.number-grid{display:grid;gap:6px;max-width:650px;margin:0 auto;user-select:none}.number-cell{aspect-ratio:1/1;min-width:0;border:1px solid rgba(232,255,235,.11);background:linear-gradient(145deg,#1a241c,#111712);color:#e8f4e9;font:700 clamp(12px,2.1vw,21px) var(--mono);display:grid;place-items:center;transition:background .16s,border-color .16s,transform .16s,opacity .16s;position:relative}.number-cell:not(:disabled):hover{border-color:rgba(183,255,114,.5);background:#253226;transform:translateY(-1px)}.number-cell.selected{border:1px solid var(--green);background:rgba(183,255,114,.19);color:var(--green);box-shadow:inset 0 0 18px rgba(183,255,114,.08);animation:pulse 1.5s infinite}.number-cell.cleared{opacity:0;border-color:transparent;background:transparent;pointer-events:none}.number-cell:disabled{opacity:.22;cursor:default}.number-cell .cell-dot{position:absolute;width:3px;height:3px;background:var(--green);right:5px;top:5px}
+.number-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:10px}.legend-key{display:flex;align-items:center;gap:6px}.legend-swatch{width:8px;height:8px;border:1px solid var(--green)}
+/* Tic tac toe */
+.ttt-wrap{max-width:390px;margin:7px auto 0}.ttt-status{text-align:center;color:var(--muted);font:11px var(--mono);margin:0 0 17px}.ttt-status strong{color:var(--green)}.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ttt-cell{aspect-ratio:1;border:1px solid var(--line-strong);background:rgba(255,255,255,.025);font:700 clamp(34px,6vw,58px) var(--mono);color:var(--green);display:grid;place-items:center;transition:.18s}.ttt-cell:hover:empty{border-color:var(--green);background:var(--green-dim)}.ttt-cell.o{color:#e9f2ea}.ttt-cell.win{background:rgba(183,255,114,.17);border-color:var(--green)}.ttt-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px}.ttt-score{padding:10px;text-align:center;border:1px solid var(--line);font:10px var(--mono);color:var(--muted)}.ttt-score strong{display:block;color:var(--text);font-size:16px;margin-bottom:3px}
+/* Memory */
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:490px;margin:0 auto}.memory-card{aspect-ratio:1.12;border:1px solid var(--line-strong);background:linear-gradient(145deg,#19221b,#101611);display:grid;place-items:center;font-size:clamp(23px,4vw,36px);color:var(--green);transition:transform .2s,background .2s,border-color .2s;position:relative}.memory-card:not(.matched):hover{border-color:var(--green);transform:translateY(-2px)}.memory-card.hidden-card{color:transparent}.memory-card.hidden-card:after{content:"+";color:rgba(183,255,114,.35);font:20px var(--mono)}.memory-card.matched{background:rgba(183,255,114,.1);border-color:rgba(183,255,114,.3);opacity:.62}
+/* 2048 */
+.board-2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,430px);margin:0 auto;padding:9px;border:1px solid var(--line);background:rgba(255,255,255,.025)}.tile-2048{aspect-ratio:1;display:grid;place-items:center;background:rgba(255,255,255,.055);font:800 clamp(18px,4vw,30px) var(--mono);color:var(--text);border:1px solid rgba(255,255,255,.04);transition:background .12s,transform .12s}.tile-2048.v2{background:#29392b;color:#eaf5e9}.tile-2048.v4{background:#39533a;color:#f1f8eb}.tile-2048.v8{background:#52763f;color:#fff}.tile-2048.v16,.tile-2048.v32{background:#78a947;color:#081006}.tile-2048.v64,.tile-2048.v128{background:var(--green);color:#091007}.tile-2048.v256,.tile-2048.v512,.tile-2048.v1024,.tile-2048.v2048{background:#e5ffd1;color:#071006}.tile-2048.empty{color:transparent}
+/* Reaction */
+.reaction-zone{min-height:320px;display:grid;place-items:center;text-align:center}.reaction-box{width:min(100%,520px);border:1px solid var(--line);padding:42px 25px;background:rgba(255,255,255,.02);transition:background .2s,border-color .2s}.reaction-box.waiting{background:rgba(246,216,121,.07);border-color:rgba(246,216,121,.35)}.reaction-box.ready{background:rgba(183,255,114,.12);border-color:var(--green)}.reaction-box.early{background:rgba(255,119,119,.08);border-color:rgba(255,119,119,.4)}.reaction-symbol{font:50px var(--mono);color:var(--green);margin-bottom:13px}.reaction-box h2{font-size:23px;letter-spacing:-.04em;margin:0 0 9px}.reaction-box p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 auto 20px;max-width:320px}
+/* Aim */
+.aim-head{display:flex;justify-content:space-between;align-items:center;max-width:480px;margin:0 auto 12px;font:11px var(--mono);color:var(--muted)}.aim-head strong{color:var(--green);font-size:18px}.aim-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:480px;margin:0 auto}.aim-cell{aspect-ratio:1;border:1px solid var(--line);background:rgba(255,255,255,.025);display:grid;place-items:center;transition:.1s}.aim-cell.target{background:rgba(183,255,114,.12);border-color:var(--green);animation:pulse .9s infinite}.aim-cell.target:after{content:"";width:30%;height:30%;background:var(--green);box-shadow:0 0 15px rgba(183,255,114,.5)}.aim-cell:not(.target):hover{border-color:var(--line-strong)}
+.game-end{text-align:center;margin:15px auto 0;color:var(--green);font:11px var(--mono)}
+.footer{display:flex;justify-content:space-between;gap:16px;padding:28px 0 0;margin-top:34px;border-top:1px solid var(--line);font:9px var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.toast{position:fixed;right:25px;bottom:25px;z-index:20;padding:13px 17px;border:1px solid rgba(183,255,114,.3);background:rgba(15,22,16,.94);backdrop-filter:blur(18px);color:var(--green);font:11px var(--mono);box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:30;display:grid;place-items:center;padding:20px}.modal{width:min(100%,450px);border:1px solid var(--line-strong);background:#101711;padding:25px;box-shadow:var(--shadow);animation:rise .2s ease}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.modal-head h2{margin:0;font-size:18px}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);gap:16px}.setting-row strong{display:block;font-size:12px}.setting-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.switch{width:42px;height:23px;border:1px solid var(--line-strong);background:#1b241d;position:relative;flex:0 0 auto}.switch:after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;background:var(--muted);transition:.2s}.switch.on{border-color:var(--green);background:var(--green-dim)}.switch.on:after{left:22px;background:var(--green)}.danger-zone{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}.reduced-motion *,body.reduced-motion:before,body.reduced-motion:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr);gap:24px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{width:190px;flex-basis:190px}.game-layout{grid-template-columns:minmax(0,1fr) 215px}}
+@media(max-width:760px){.app{padding:0 17px 25px}.topbar{height:68px}.status-chip{display:none}.layout{display:block;padding-top:18px}.sidebar{position:static;padding:0;margin-bottom:19px}.sidebar .side-label,.sidebar-note{display:none}.nav-list{display:flex;overflow:auto;gap:6px;margin:0;padding-bottom:3px}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px;border-color:var(--line)}.nav-btn .nav-icon{width:auto}.hero{padding:27px 23px;min-height:220px}.hero-art{width:120px;flex-basis:120px;transform:scale(.75);margin-right:-15px}.hero h1{font-size:39px}.metrics{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:27px}.metric{padding:13px}.metric-value{font-size:22px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.game-card{padding:14px;min-height:185px}.game-card h3{font-size:14px}.lower-grid{grid-template-columns:1fr}.game-layout{grid-template-columns:1fr}.play-panel{padding:17px;min-height:390px}.info-panel{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.info-panel h3,.info-panel .rule,.info-panel p{grid-column:1/-1}.game-header{align-items:flex-start}.game-title-icon{width:39px;height:39px}.game-actions{max-width:125px}.game-actions .btn{padding:8px 9px;font-size:9px}.footer{font-size:8px}.number-grid{gap:4px}.number-cell{font-size:clamp(11px,3.4vw,18px)}}
+@media(max-width:440px){.brand{font-size:11px}.profile-chip{padding:6px}.hero-art{display:none}.hero h1{font-size:36px}.game-grid{grid-template-columns:1fr 1fr}.game-card{min-height:176px}.game-tag{font-size:8px}.number-grid{gap:3px}.number-cell{font-size:12px}.game-stat{min-width:80px;padding:8px}.game-stat strong{font-size:16px}.play-panel{padding:13px}.info-panel{padding:14px}.ttt-wrap{max-width:320px}.memory-grid{gap:5px}.aim-grid{gap:4px}}
+
+/* Clearer dashboard hierarchy and easier game discovery */
+.app{max-width:1480px;padding-inline:clamp(16px,3vw,38px)}
+.topbar{height:74px}
+.layout{grid-template-columns:196px minmax(0,1fr);gap:30px;padding-top:25px}
+.sidebar{padding-top:5px}
+.nav-list{gap:5px;margin-bottom:25px}
+.nav-btn{padding:11px 12px;font-size:12px}
+.hero{min-height:218px;padding:29px 32px}
+.hero h1{font-size:clamp(34px,4.2vw,52px);margin:12px 0 12px}
+.hero p{font-size:12px;max-width:470px}
+.hero-actions{margin-top:19px}
+.hero-art{transform:scale(.88);transform-origin:center right}
+.metrics{gap:10px;margin:14px 0 29px}
+.metric{padding:14px 16px}
+.metric-top{font-size:9px;letter-spacing:.1em}
+.metric-value{font-size:23px;margin-top:10px}
+.section-head{align-items:center;margin-bottom:12px}
+.section-head h2{font-size:20px;margin-top:6px}
+.section-head>p{border:1px solid var(--line);padding:7px 10px;color:var(--green);font:9px var(--mono);letter-spacing:.12em;white-space:nowrap}
+.section-description{font-size:11px;color:var(--muted);margin:5px 0 0}
+.collection-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px}
+.game-search{height:42px;width:min(100%,390px);display:flex;align-items:center;gap:10px;border:1px solid var(--line-strong);background:rgba(16,21,17,.76);padding:0 13px;transition:border-color .2s,background .2s}
+.game-search:focus-within{border-color:rgba(183,255,114,.6);background:rgba(19,28,20,.92)}
+.game-search>span{font:22px var(--mono);color:var(--green);line-height:1}
+.game-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:12px}
+.game-search input::placeholder{color:var(--faint)}
+.game-search input::-webkit-search-cancel-button{filter:grayscale(1) brightness(2);cursor:pointer}
+.collection-hint{font:9px var(--mono);letter-spacing:.09em;color:var(--faint);text-align:right}
+.game-grid{gap:11px}
+.game-card{min-height:184px;padding:17px 18px;background:linear-gradient(145deg,rgba(20,28,22,.94),rgba(12,17,13,.9))}
+.game-card h3{font-size:16px;margin:18px 0 7px}
+.game-card p{font-size:11px;line-height:1.6;max-width:260px}
+.game-tag{font-size:8px;letter-spacing:.1em}
+.card-bottom{margin-top:15px;padding-top:11px;border-top:1px solid rgba(222,255,229,.07)}
+.lower-grid{margin-top:21px;gap:11px}
+.panel{padding:19px 20px}
+.panel-head{margin-bottom:15px}
+.panel-head h3{font-size:12px;letter-spacing:.01em}
+.continue-info small{line-height:1.5}
+.empty-search{grid-column:1/-1;border:1px dashed var(--line-strong);padding:30px;text-align:center;display:grid;gap:7px;color:var(--muted);font-size:12px}
+.empty-search strong{color:var(--text);font-size:14px}
+.footer{margin-top:27px}
+@media(max-width:1050px){.layout{grid-template-columns:174px minmax(0,1fr);gap:22px}.collection-hint{max-width:220px;line-height:1.5}.hero-art{transform:scale(.76)}}
+@media(max-width:760px){
+  .app{padding-inline:16px}.topbar{height:66px}.layout{display:block;padding-top:16px}
+  .sidebar{margin-bottom:16px}.nav-list{margin-bottom:0}.nav-btn{padding:9px 10px;font-size:11px}
+  .hero{min-height:0;padding:24px 21px}.hero h1{font-size:38px}.hero p{font-size:11px;max-width:430px}.hero-actions{margin-top:16px}
+  .metrics{margin:11px 0 25px}.metric{padding:12px}.metric-value{font-size:21px}
+  .collection-tools{align-items:stretch;flex-direction:column;gap:8px}.game-search{width:100%}.collection-hint{text-align:left;max-width:none}
+  .game-grid{gap:9px}.game-card{min-height:174px;padding:13px}.game-card h3{font-size:14px;margin:15px 0 6px}.game-card p{font-size:10px;line-height:1.5}.card-bottom{font-size:8px}
+  .lower-grid{margin-top:17px}.panel{padding:16px}
+}
+@media(max-width:440px){
+  .app{padding-inline:12px}.hero{padding:21px 17px}.hero h1{font-size:34px}.hero-art{display:none}
+  .metrics{gap:7px}.metric-top{font-size:8px}.metric-foot{font-size:9px}.section-head h2{font-size:18px}
+  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.game-card{min-height:172px;padding:11px}.game-icon{width:36px;height:36px}.game-tag{font-size:7px}.game-card h3{font-size:13px}.game-card p{font-size:9px}
+  .collection-hint{font-size:8px}.continue-row{gap:9px}.continue-icon{width:40px;height:40px}
+}
+
+/* Simple, clear layout: larger type, stronger contrast and fewer distractions. */
+:root{--bg:#090d0a;--panel:#111812;--line:rgba(235,255,238,.18);--line-strong:rgba(235,255,238,.32);--text:#f5fff5;--muted:#c0cec1;--faint:#a5b4a6;--green:#b7ff72;--green-2:#91dc55;--green-dim:rgba(183,255,114,.13)}
+body{font-size:17px;line-height:1.55}
+body:before,body:after{opacity:.12;filter:blur(110px)}
+.app{max-width:1240px;padding:0 28px 32px}
+.simple-topbar{min-height:88px;height:auto;gap:20px;flex-wrap:wrap;padding:16px 0}
+.brand{font-size:17px;letter-spacing:.04em;gap:14px}.brand-mark{width:44px;height:44px;font-size:23px}.brand small{font:12px/1.35 system-ui,sans-serif;letter-spacing:.02em;color:var(--muted)}
+.top-actions{gap:10px;flex-wrap:wrap}.top-actions .nav-btn{width:auto;min-height:48px;padding:10px 15px;font-size:16px;border:1px solid var(--line);color:var(--text);background:rgba(16,21,17,.8)}.top-actions .nav-btn .nav-icon{font-size:18px;color:var(--green)}.top-actions .nav-btn.active{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.settings-text{min-height:48px;font-size:16px;text-transform:none;letter-spacing:0;padding:10px 15px}
+.simple-layout{display:block;padding-top:24px}.content{max-width:1100px;margin:0 auto}
+.simple-hero{min-height:0;padding:26px 30px;margin-bottom:26px;background:rgba(17,24,18,.92);box-shadow:none}.hero:before{display:none}.hero-copy{max-width:800px}.eyebrow{font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.06em}.hero h1{font-size:clamp(34px,4vw,48px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 10px}.hero p{font-size:19px;line-height:1.55;color:var(--muted);max-width:740px}
+.metrics{display:none!important}.collection-heading{align-items:center;margin:0 0 14px}.section-head h2{font-size:28px;letter-spacing:-.02em;margin:0}.section-description{font-size:16px;line-height:1.5;color:var(--muted);margin:7px 0 0}.section-head>p{font:600 15px system-ui,sans-serif;letter-spacing:0;color:var(--green);border:1px solid var(--line);padding:8px 12px}
+.simple-tools{margin:0 0 18px}.game-search{height:54px;width:min(100%,520px);padding:0 15px;border-color:var(--line-strong);background:#111812}.game-search>span{font-size:27px}.game-search input{font-size:17px;color:var(--text)}.game-search input::placeholder{color:#b6c4b8}
+.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.game-card{min-height:220px;padding:22px;border:1px solid var(--line-strong);background:#111812;box-shadow:none;backdrop-filter:none}.game-card:hover{transform:translateY(-2px);background:#17221a;border-color:var(--green)}.game-icon{height:52px;width:52px;font-size:23px;border-color:var(--green);background:rgba(183,255,114,.09)}.game-tag{font:600 14px/1.4 system-ui,sans-serif;letter-spacing:0;color:var(--muted);text-transform:none}.game-card h3{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin:18px 0 7px}.game-card p{font-size:16px;line-height:1.5;color:#c5d1c7;max-width:470px}.card-bottom{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font:700 17px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--green)}.play-label{font-weight:750}.card-play{font-size:23px}
+.save-note{font-size:15px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin:24px 0 0}.simple-footer{font-size:14px;color:var(--muted);padding:18px 0 0;border-top:1px solid var(--line);margin-top:28px}
+/* Game screen controls and instructions */
+.simple-game-header{align-items:center;margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid var(--line)}.game-title-wrap{gap:16px}.game-title-icon{width:54px;height:54px;font-size:25px;border-color:var(--green)}.game-title-wrap h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:2px 0 4px}.game-title-wrap p{font-size:16px;line-height:1.45;color:var(--muted);margin:0}.game-actions{gap:10px}.btn{min-height:50px;padding:11px 17px;font-size:16px;line-height:1.25;letter-spacing:0;text-transform:none;font-weight:700}.btn.small{min-height:44px;padding:9px 13px;font-size:15px}.btn.primary{color:#091007}.game-layout{grid-template-columns:minmax(0,1fr) 285px;gap:16px}.play-panel{min-height:430px;padding:25px;background:#111812;border-color:var(--line-strong);backdrop-filter:none}.play-panel:before{display:none}.info-panel{padding:21px;background:#111812;border-color:var(--line-strong);backdrop-filter:none}.info-panel h3{font:700 20px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:0 0 12px}.info-panel p{font-size:16px;line-height:1.6;color:#c5d1c7}.info-stat{font:15px/1.45 system-ui,sans-serif;color:var(--muted);margin:12px 0}.info-stat strong{font-size:16px;color:var(--text)}.game-statbar{gap:10px;margin-bottom:22px}.game-stat{padding:11px 14px;min-width:110px;background:#18221a;border-color:var(--line-strong)}.game-stat span{font:600 13px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}.game-stat strong{font:750 22px/1.25 system-ui,sans-serif;margin-top:5px;color:var(--green)}
+.number-topline{align-items:flex-start;margin-bottom:17px}.number-status{font:15px/1.5 system-ui,sans-serif;color:var(--muted)}.number-status b{color:var(--green)}.number-grid{gap:7px;max-width:690px}.number-cell{font:750 clamp(17px,2.4vw,25px) system-ui,sans-serif;background:#1a271d;border-color:#516252;min-height:44px}.number-legend{font-size:14px;line-height:1.5}.legend-swatch{width:12px;height:12px}
+.ttt-wrap{max-width:420px}.ttt-status{font:600 17px/1.5 system-ui,sans-serif}.ttt-board{gap:9px}.ttt-cell{border-color:var(--line-strong);font-size:clamp(42px,6vw,66px)}.ttt-scores{gap:9px}.ttt-score{font:14px/1.4 system-ui,sans-serif}.ttt-score strong{font-size:22px}
+.memory-grid{max-width:520px;gap:10px}.memory-card{font-size:clamp(30px,4vw,44px);border-color:var(--line-strong)}
+.reaction-box{padding:26px!important}.reaction-box h2{font-size:30px!important;line-height:1.2}.reaction-box p{font-size:17px!important;line-height:1.5}.reaction-symbol{font-size:50px!important}
+.aim-head{font:600 15px/1.5 system-ui,sans-serif!important;letter-spacing:0!important}.aim-head span{text-transform:none!important}.aim-cell{min-width:38px;min-height:38px}
+.game-end{font:700 17px/1.5 system-ui,sans-serif;letter-spacing:0}
+.modal{max-width:520px!important;padding:25px!important}.modal-head h2{font-size:25px!important}.setting-row strong{font-size:17px!important}.setting-row small{font-size:14px!important}.setting-row input{font-size:16px!important;min-height:42px}
+.toast{font-size:16px!important;padding:13px 18px!important}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media(max-width:850px){.app{padding-inline:18px}.simple-topbar{align-items:flex-start}.top-actions{width:100%;justify-content:flex-start}.game-layout{grid-template-columns:1fr}.info-panel{display:block}.info-panel h3,.info-panel .rule,.info-panel p{grid-column:auto}.game-header{align-items:flex-start;flex-direction:column}.game-actions{justify-content:flex-start;max-width:none}.game-title-wrap{align-items:flex-start}.game-title-icon{flex:0 0 54px}}
+@media(max-width:560px){.app{padding-inline:13px}.brand{font-size:15px}.top-actions .nav-btn,.settings-text{min-height:46px;font-size:15px;padding:9px 11px}.simple-hero{padding:22px 18px}.hero h1{font-size:34px}.hero p{font-size:17px}.collection-heading{align-items:flex-start}.section-head h2{font-size:25px}.game-grid{grid-template-columns:1fr;gap:12px}.game-card{min-height:195px;padding:19px}.game-card h3{font-size:23px}.game-card p{font-size:16px}.game-actions{width:100%}.game-actions .btn{flex:1}.play-panel{padding:17px}.info-panel{padding:18px}.game-stat{min-width:calc(50% - 6px);flex:1}.number-grid{gap:4px}.number-cell{min-height:0;font-size:17px}.number-legend{gap:8px}.ttt-wrap{max-width:100%}.memory-grid{gap:6px}.simple-footer{text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+.controls-help{font-size:16px!important;line-height:1.5;text-align:center;color:var(--muted);margin:18px 0 10px!important}
+.move-pad{display:grid;justify-items:center;gap:8px;margin:0 auto 8px}
+.move-pad>div{display:flex;gap:8px}
+.move-pad button{width:58px;height:54px;border:1px solid var(--line-strong);background:#1a271d;color:var(--green);font-size:27px;font-weight:800}
+.move-pad button:hover{border-color:var(--green);background:var(--green-dim)}
+.settings-note{font-size:15px;line-height:1.5;color:var(--muted);margin:17px 0}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar simple-topbar">
+    <a class="brand" href="#home" aria-label="Zur Spieleseite"><span class="brand-mark">✓</span><span>MEINE SPIELE<small>EINFACH AUSWÄHLEN UND LOSLEGEN</small></span></a>
+    <div class="top-actions">
+      <button class="nav-btn active" data-nav="home"><span class="nav-icon">⌂</span>Alle Spiele</button>
+      <button class="nav-btn" data-nav="scores"><span class="nav-icon">★</span>Bestwerte</button>
+      <button class="btn settings-text" id="settingsBtn" type="button">⚙ Einstellungen</button>
+      <span id="profileName" hidden>PLAYER 01</span>
+    </div>
+  </header>
+  <div class="layout simple-layout">
+    <main class="content" id="mainContent">
+      <section id="dashboard">
+        <div class="hero simple-hero">
+          <div class="hero-copy">
+            <div class="eyebrow">WILLKOMMEN</div>
+            <h1>Was möchtest du <em>spielen?</em></h1>
+            <p>Wähle unten ein Spiel aus. Drücke auf „Spielen“ – und schon geht es los.</p>
+          </div>
+        </div>
+        <div class="metrics" id="metrics" hidden></div>
+        <div class="section-head collection-heading"><div><h2 id="collectionTitle">Alle Spiele</h2><p class="section-description">Sechs Spiele zur Auswahl. Du kannst jederzeit ein anderes Spiel starten.</p></div><p id="collectionSub">6 Spiele</p></div>
+        <div class="collection-tools simple-tools">
+          <label class="game-search"><span aria-hidden="true">⌕</span><input id="gameSearch" type="search" placeholder="Spiel suchen (optional)" aria-label="Spiel suchen"></label>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+        <div class="lower-grid simple-lower" hidden>
+          <div id="recentActivity"></div><div id="progressPanel"></div>
+        </div>
+        <p class="save-note">✓ Deine Spielstände und Bestwerte werden automatisch auf diesem Gerät gespeichert.</p>
+      </section>
+      <section id="gameScreen" hidden></section>
+    </main>
+  </div>
+  <footer class="footer simple-footer">Meine Spiele · Viel Spaß beim Spielen!</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'mono_arcade_save_v1';
+  const GAMES = [
+    {id:'number',name:'Number Match',tag:'Zahlenrätsel',icon:'10',desc:'Wähle zwei benachbarte Zahlen, die gleich sind oder zusammen 10 ergeben. Jede Stufe wird schwieriger.',category:'puzzle',meta:'Spielen'},
+    {id:'ttt',name:'Tic-Tac-Toe',tag:'Klassiker',icon:'×○',desc:'Setze drei Kreuze oder Kreise in eine Reihe. Spiele gegen den Computer oder zu zweit.',category:'puzzle',meta:'Spielen'},
+    {id:'memory',name:'Memory',tag:'Gedächtnisspiel',icon:'▤',desc:'Finde alle gleichen Kartenpaare. Merke dir, wo die Bilder liegen.',category:'puzzle',meta:'Spielen'},
+    {id:'2048',name:'2048',tag:'Zahlenspiel',icon:'2⁴',desc:'Schiebe gleiche Zahlen zusammen. Ziel ist es, die Zahl 2048 zu erreichen.',category:'puzzle',meta:'Spielen'},
+    {id:'reaction',name:'Reaktionstest',tag:'Reaktionsspiel',icon:'↯',desc:'Warte, bis das Feld grün wird. Klicke dann so schnell wie möglich.',category:'quick',meta:'Spielen'},
+    {id:'aim',name:'Ziel treffen',tag:'Geschicklichkeit',icon:'◎',desc:'Klicke das grüne Feld so oft du kannst. Du hast dafür 20 Sekunden Zeit.',category:'quick',meta:'Spielen'}
+  ];
+  const SYMBOLS = ['◆','▲','●','✦','■','✚','⬟','✳'];
+  const rand = n => Math.floor(Math.random()*n);
+  const shuffle = arr => { const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const freshMemory = () => ({cards:shuffle([...SYMBOLS,...SYMBOLS]),matched:[],selected:[],moves:0,startedAt:null,elapsed:0,finished:false,best:0});
+  const fresh2048 = () => { const g=Array(16).fill(0); spawn2048(g); spawn2048(g); return {grid:g,score:0,best:0,over:false,won:false}; };
+  const freshNumber = () => { const rows=6,cols=7,board=Array.from({length:rows*cols},()=>1+rand(9)); board[0]=4;board[1]=6;return {board,rows,cols,level:1,score:0,best:0,cleared:0,selected:null,moves:0,addedRows:0}; };
+  function defaults(){return {activeGame:'home',lastGame:null,profile:{name:'PLAYER 01'},settings:{reducedMotion:false,sound:false},stats:{gamesPlayed:0,totalPoints:0},data:{
+    number:freshNumber(),ttt:{board:Array(9).fill(''),turn:'X',winner:null,mode:'cpu',winsX:0,winsO:0,draws:0,finished:false},memory:freshMemory(),g2048:fresh2048(),reaction:{status:'idle',delay:0,startedAt:0,last:0,best:0},aim:{status:'idle',hits:0,endsAt:0,target:rand(25),best:0}
+  }};}
+  let state;
+  try { const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); state= saved && saved.data && saved.stats ? {...defaults(),...saved,settings:{...defaults().settings,...saved.settings},stats:{...defaults().stats,...saved.stats},data:{...defaults().data,...saved.data}} : defaults(); }
+  catch(e){ state=defaults(); }
+  if(!state.data.number || !Array.isArray(state.data.number.board)) state.data.number=freshNumber();
+  if(!state.data.ttt) state.data.ttt=defaults().data.ttt;
+  if(!state.data.memory) state.data.memory=freshMemory();
+  if(!state.data.g2048) state.data.g2048=fresh2048();
+  if(!state.data.reaction) state.data.reaction=defaults().data.reaction;
+  if(!state.data.aim) state.data.aim=defaults().data.aim;
+  if(state.data.reaction.status==='waiting'||state.data.reaction.status==='ready') state.data.reaction.status='idle';
+  if(state.data.memory.selected.length>1) state.data.memory.selected=[];
+  let toastTimer=null,reactionTimer=null,memoryMismatchTimer=null,clockTimer=null;
+  const $ = sel => document.querySelector(sel);
+  const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){showToast('Speichern nicht möglich – Browser-Speicher prüfen.');}}
+  function showToast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100);}
+  function gameById(id){return GAMES.find(g=>g.id===id);}
+  function addPoints(n){state.stats.totalPoints+=n;}
+  function setNav(active){document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===active));}
+  function setActiveGame(id){if(!gameById(id))return;state.activeGame=id;state.lastGame=id;state.stats.gamesPlayed++;setNav('home');save();renderApp();}
+  function goHome(){state.activeGame='home';setNav('home');save();renderApp();}
+  function renderApp(){const home=state.activeGame==='home'||state.activeGame==='scores'||state.activeGame==='all'||state.activeGame==='puzzle'||state.activeGame==='quick';$('#dashboard').hidden=!home;$('#gameScreen').hidden=home;$('#profileName').textContent=state.profile.name||'PLAYER 01';if(home){renderDashboard();}else{renderGame();}if(state.settings.reducedMotion)document.body.classList.add('reduced-motion');else document.body.classList.remove('reduced-motion');}
+  function renderMetrics(){const games=GAMES.length;const played=state.stats.gamesPlayed;const bests=[state.data.number.best,state.data.ttt.winsX,state.data.memory.best?Math.max(1,Math.round(1000/state.data.memory.best)):0,state.data.g2048.best,state.data.reaction.best?Math.round(state.data.reaction.best):0,state.data.aim.best].filter(v=>v>0).length;$('#metrics').innerHTML=`<div class="metric"><div class="metric-top">Gespielte Runden <b>↗</b></div><div class="metric-value">${played}</div><div class="metric-foot">Seit deinem Start</div></div><div class="metric"><div class="metric-top">Gesamtpunkte <b>＋</b></div><div class="metric-value">${state.stats.totalPoints.toLocaleString('de-DE')}</div><div class="metric-foot">Über alle Spiele hinweg</div></div><div class="metric"><div class="metric-top">Spiele <b>▦</b></div><div class="metric-value">${games.toString().padStart(2,'0')}</div><div class="metric-foot">Im Arcade-Universum</div></div><div class="metric"><div class="metric-top">Aktive Bestwerte <b>★</b></div><div class="metric-value">${bests}</div><div class="metric-foot">Spiele mit Rekord</div></div>`;}
+  function cardMarkup(g){return `<button class="game-card simple-game-card" data-game="${g.id}" aria-label="${g.name} spielen"><div class="card-top"><span class="game-icon">${g.icon}</span><span class="game-tag">${g.tag}</span></div><div class="card-copy"><h3>${g.name}</h3><p>${g.desc}</p></div><div class="card-bottom"><span class="play-label">Spielen</span><span class="card-play" aria-hidden="true">→</span></div></button>`;}
+  function renderDashboard(){
+    renderMetrics();
+    const filter=state.activeGame;
+    let list=GAMES;
+    if(filter==='puzzle'||filter==='quick')list=GAMES.filter(g=>g.category===filter);
+    if(filter==='scores')list=GAMES.slice().sort((a,b)=>scoreFor(b.id)-scoreFor(a.id));
+    const query=($('#gameSearch')?.value||'').trim().toLocaleLowerCase('de-DE');
+    if(query)list=list.filter(g=>`${g.name} ${g.tag} ${g.desc} ${g.meta}`.toLocaleLowerCase('de-DE').includes(query));
+    $('#collectionTitle').textContent=filter==='scores'?'Deine Bestwerte':'Alle Spiele';
+    $('#collectionSub').textContent=`${list.length} ${list.length===1?'Spiel':'Spiele'}`;
+    $('#gameGrid').innerHTML=list.length?list.map(cardMarkup).join(''):`<div class="empty-search"><strong>Kein Spiel gefunden.</strong><span>Bitte versuche einen anderen Namen.</span></div>`;
+    const last=gameById(state.lastGame);
+    $('#recentActivity').innerHTML=last?`<div class="continue-row"><div class="continue-icon">${last.icon}</div><div class="continue-info"><strong>${last.name}</strong><small>Zuletzt geöffnet · Spielstand automatisch gesichert</small></div><button class="btn small" data-game="${last.id}">Weiter spielen <span>↗</span></button></div>`:`<div class="empty-state">Du hast noch kein Spiel gestartet. Wähle oben ein Spiel aus, um loszulegen.</div>`;
+    $('#progressPanel').innerHTML=`<div class="info-stat"><span>Gespielte Runden</span><strong>${state.stats.gamesPlayed}</strong></div><div class="info-stat"><span>Gesamtpunkte</span><strong>${state.stats.totalPoints.toLocaleString('de-DE')}</strong></div><div class="info-stat"><span>Number Match · Level</span><strong>${state.data.number.level}</strong></div><div class="info-stat"><span>2048 · Bestwert</span><strong>${state.data.g2048.best.toLocaleString('de-DE')}</strong></div>`;
+  }
+  function scoreFor(id){const d=state.data;return id==='number'?d.number.best:id==='ttt'?d.ttt.winsX:id==='memory'?(d.memory.best?Math.round(10000/d.memory.best):0):id==='2048'?d.g2048.best:id==='reaction'?(d.reaction.best?Math.round(10000/d.reaction.best):0):d.aim.best;}
+  function commonHeader(g){return `<div class="game-header simple-game-header"><div class="game-title-wrap"><div class="game-title-icon">${g.icon}</div><div><div class="eyebrow">DU SPIELST</div><h1>${g.name}</h1><p>${g.desc}</p></div></div><div class="game-actions"><button class="btn ghost" data-action="home">← Alle Spiele</button><button class="btn primary" data-action="restart">Neu starten</button></div></div>`;}
+  function infoPanel(title,description,stats=''){return `<aside class="info-panel"><h3>${title}</h3><p>${description}</p>${stats?`<div class="rule"></div>${stats}`:''}<div class="rule"></div><p>Dein Fortschritt wird automatisch lokal gespeichert.</p></aside>`;}
+  function stat(label,value){return `<div class="game-stat"><span>${label}</span><strong>${value}</strong></div>`;}
+  function renderGame(){const id=state.activeGame,g=gameById(id);if(!g){goHome();return;}let markup='';if(id==='number')markup=renderNumber();if(id==='ttt')markup=renderTtt();if(id==='memory')markup=renderMemory();if(id==='2048')markup=render2048();if(id==='reaction')markup=renderReaction();if(id==='aim')markup=renderAim();$('#gameScreen').innerHTML=commonHeader(g)+markup;}
+  function renderNumber(){const d=state.data.number;const cells=d.board.map((v,i)=>{const selected=d.selected===i;return `<button class="number-cell ${v===null?'cleared':''} ${selected?'selected':''}" data-number="${i}" ${v===null?'disabled':''} aria-label="Feld ${i+1}: ${v===null?'leer':v}">${v===null?'':v}${selected?'<span class="cell-dot"></span>':''}</button>`;}).join('');return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Stufe',d.level)}${stat('Punkte',d.score.toLocaleString('de-DE'))}${stat('Paare',d.cleared)}${stat('Bestwert',d.best.toLocaleString('de-DE'))}</div><div class="number-topline"><div class="number-status">Finde zwei gleiche Zahlen oder zwei Zahlen, die zusammen 10 ergeben.</div><div class="number-status">Stufe ${d.level}</div></div><div class="number-grid" style="grid-template-columns:repeat(${d.cols},minmax(0,1fr))">${cells}</div><div class="number-legend"><span class="legend-key"><i class="legend-swatch"></i> Ausgewählt</span><span>Zwei passende Zahlen auswählen</span></div></div></section>${infoPanel('So geht das Spiel','Wähle zwei Felder, die direkt nebeneinander oder diagonal liegen. Die Zahlen müssen gleich sein oder zusammen 10 ergeben. Dann verschwinden beide Zahlen.','<div class="info-stat"><span>Level steigt alle</span><strong>6 Paare</strong></div><div class="info-stat"><span>Hinweis</span><strong>Verfügbar</strong></div><button class="btn small" style="width:100%;margin-top:10px" data-action="hint">◎ Paar anzeigen</button>')}</div>`;}
+  function renderTtt(){const d=state.data.ttt;const winLine=d.winner?winningLine(d.board):[];const status=d.winner?`<strong>${d.winner==='draw'?'Unentschieden':d.winner+' gewinnt!'}</strong>`:`Am Zug: <strong>${d.turn}</strong>${d.mode==='cpu'&&d.turn==='O'?' · Computer ist dran …':''}`;return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Spielart',d.mode==='cpu'?'Gegen Computer':'Zu zweit')}${stat('Siege X',d.winsX)}${stat('Siege O',d.winsO)}${stat('Unentschieden',d.draws)}</div><div class="ttt-wrap"><div class="ttt-status">${status}</div><div class="ttt-board">${d.board.map((v,i)=>`<button class="ttt-cell ${v==='O'?'o':''} ${winLine.includes(i)?'win':''}" data-ttt="${i}" ${v||d.finished?'disabled':''} aria-label="Feld ${i+1}">${v}</button>`).join('')}</div><div class="ttt-scores"><div class="ttt-score"><strong>${d.winsX}</strong>Siege X</div><div class="ttt-score"><strong>${d.draws}</strong>Unentschieden</div><div class="ttt-score"><strong>${d.winsO}</strong>Siege O</div></div></div><div style="display:flex;justify-content:center;gap:8px;margin-top:18px"><button class="btn small" data-action="ttt-mode">${d.mode==='cpu'?'Zu zweit spielen':'Gegen Computer spielen'}</button><button class="btn small primary" data-action="ttt-reset">Nächste Runde</button></div></div></section>${infoPanel('So geht das Spiel','Setze abwechselnd X und O. Wer zuerst drei Zeichen horizontal, vertikal oder diagonal in einer Reihe hat, gewinnt. Wenn du gegen den Computer spielst, bist du X.','<div class="info-stat"><span>Deine Seite</span><strong>X</strong></div><div class="info-stat"><span>Computer</span><strong>O</strong></div>')}</div>`;}
+  function renderMemory(){const d=state.data.memory;const elapsed=d.startedAt&&!d.finished?Math.floor((Date.now()-d.startedAt)/1000):d.elapsed;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=String(elapsed%60).padStart(2,'0');return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Paare',`${d.matched.length}/8`)}${stat('Züge',d.moves)}${stat('Zeit',`${mm}:${ss}`)}${stat('Bestzeit',d.best?`${Math.floor(d.best/60)}:${String(d.best%60).padStart(2,'0')}`:'—')}</div><div class="memory-grid">${d.cards.map((v,i)=>{const shown=d.selected.includes(i)||d.matched.includes(i);return `<button class="memory-card ${shown?'':'hidden-card'} ${d.matched.includes(i)?'matched':''}" data-memory="${i}" ${d.matched.includes(i)?'disabled':''} aria-label="Karte ${i+1}">${shown?v:'+'}</button>`;}).join('')}</div>${d.finished?`<div class="game-end">Alle Paare gefunden · ${d.moves} ZÜGE · ${mm}:${ss}</div>`:''}</div></section>${infoPanel('So geht das Spiel','Öffne immer zwei Karten. Stimmen die Symbole überein, bleiben sie offen. Finde alle acht Paare mit möglichst wenigen Zügen und in Bestzeit.','<div class="info-stat"><span>Paare gesamt</span><strong>08</strong></div><div class="info-stat"><span>Schwierigkeit</span><strong>Normal</strong></div>')}</div>`;}
+  function render2048(){const d=state.data.g2048;return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Punkte',d.score.toLocaleString('de-DE'))}${stat('Bestwert',d.best.toLocaleString('de-DE'))}${stat('Ziel',d.won?'Erreicht':'2048')}${stat('Status',d.over?'Keine Züge mehr':'Im Spiel')}</div><div class="board-2048" id="board2048">${d.grid.map(v=>`<div class="tile-2048 ${v?'v'+Math.min(v,2048):'empty'}">${v||'·'}</div>`).join('')}</div><p class="controls-help">Tippe auf die Pfeile oder nutze die Pfeiltasten deiner Tastatur.</p><div class="move-pad"><button type="button" data-move2048="up" aria-label="Nach oben">↑</button><div><button type="button" data-move2048="left" aria-label="Nach links">←</button><button type="button" data-move2048="down" aria-label="Nach unten">↓</button><button type="button" data-move2048="right" aria-label="Nach rechts">→</button></div></div>${d.over?'<div class="game-end">Keine Züge mehr. Starte ein neues Spiel.</div>':d.won?'<div class="game-end">2048 erreicht! Du kannst weiterspielen oder neu starten.</div>':''}</div></section>${infoPanel('So geht das Spiel','Bewege alle Kacheln in eine Richtung. Zwei gleiche Zahlen verschmelzen zu ihrem Doppelten. Erreiche 2048 – und versuche danach eine noch höhere Punktzahl.','<div class="info-stat"><span>Steuerung</span><strong>← ↑ → ↓</strong></div><div class="info-stat"><span>Auch möglich</span><strong>W A S D</strong></div>')}</div>`;}
+  function renderReaction(){const d=state.data.reaction;let cls=d.status==='waiting'?'waiting':d.status==='ready'?'ready':d.status==='early'?'early':'';let sym=d.status==='waiting'?'…':d.status==='ready'?'!':d.status==='early'?'×':'↯';let title=d.status==='waiting'?'Warte auf das grüne Feld …':d.status==='ready'?'Jetzt klicken!':d.status==='early'?'Zu früh!':'Wie schnell bist du?';let desc=d.status==='waiting'?'Nicht klicken, bevor das Feld grün wird.':d.status==='ready'?'Jetzt so schnell wie möglich klicken.':d.status==='early'?'Du warst zu schnell. Starte noch einmal und warte auf das Signal.':d.status==='result'?`Deine Reaktionszeit: ${d.last} ms`:'Drücke Start und warte auf das grüne Signal.';let button=d.status==='waiting'?'Warten …':d.status==='ready'?'Jetzt klicken':d.status==='early'?'Noch einmal versuchen':d.status==='result'?'Noch einmal spielen':'Test starten';return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Letzter Versuch',d.last?d.last+' ms':'—')}${stat('Bestzeit',d.best?d.best+' ms':'—')}</div><div class="reaction-zone"><div class="reaction-box ${cls}" id="reactionBox"><div class="reaction-symbol">${sym}</div><h2>${title}</h2><p>${desc}</p><button class="btn primary" data-action="reaction-click">${button}</button></div></div></div></section>${infoPanel('So geht das Spiel','Starte den Test. Nach einer zufälligen Wartezeit wechselt das Feld auf Grün. Klicke so schnell wie möglich – ein Klick davor zählt als Fehlstart.','<div class="info-stat"><span>Messung</span><strong>Millisekunden</strong></div><div class="info-stat"><span>Signal</span><strong>Zufällig</strong></div>')}</div>`;}
+  function renderAim(){const d=state.data.aim;const remaining=d.status==='playing'?Math.max(0,Math.ceil((d.endsAt-Date.now())/1000)):20;return `<div class="game-layout"><section class="play-panel"><div class="play-inner"><div class="game-statbar">${stat('Treffer',d.hits)}${stat('Zeit',`${remaining}s`)}${stat('Rekord',d.best)}</div><div class="aim-head"><span>Klicke auf das grüne Feld</span><strong>${d.status==='playing'?'Los geht’s':d.status==='done'?'Fertig':'Bereit'}</strong></div><div class="aim-grid">${Array.from({length:25},(_,i)=>`<button class="aim-cell ${d.status==='playing'&&d.target===i?'target':''}" data-aim="${i}" aria-label="Zielposition ${i+1}" ${d.status!=='playing'||d.target!==i?'disabled':''}></button>`).join('')}</div><div style="display:flex;justify-content:center;margin-top:18px"><button class="btn primary" data-action="aim-start">${d.status==='playing'?'Neu starten':d.status==='done'?'Noch einmal spielen':'Spiel starten'}</button></div>${d.status==='done'?`<div class="game-end">${d.hits} Treffer in 20 Sekunden</div>`:''}</div></section>${infoPanel('So geht das Spiel','Klicke das leuchtende Feld so oft du kannst. Nach jedem Treffer springt das Ziel an eine neue Position. Wie viele Treffer schaffst du?','<div class="info-stat"><span>Rundenzeit</span><strong>20 Sekunden</strong></div><div class="info-stat"><span>Bestwert</span><strong>${d.best} Treffer</strong></div>')}</div>`;}
+
+  function adjacent(i,j,rows,cols){const r1=Math.floor(i/cols),c1=i%cols,r2=Math.floor(j/cols),c2=j%cols;return i!==j&&Math.abs(r1-r2)<=1&&Math.abs(c1-c2)<=1;}
+  function validPair(a,b){return a!==null&&b!==null&&(a===b||a+b===10);}
+  function numberHasMove(d){for(let i=0;i<d.board.length;i++){if(d.board[i]===null)continue;for(let j=i+1;j<d.board.length;j++){if(adjacent(i,j,d.rows,d.cols)&&validPair(d.board[i],d.board[j]))return true;}}return false;}
+  function numberClick(i){const d=state.data.number;if(d.board[i]===null)return;if(d.selected===null){d.selected=i;save();renderGame();return;}if(d.selected===i){d.selected=null;save();renderGame();return;}const first=d.selected;if(adjacent(first,i,d.rows,d.cols)&&validPair(d.board[first],d.board[i])){d.board[first]=null;d.board[i]=null;d.selected=null;d.moves++;d.cleared++;const gained=10*d.level;d.score+=gained;addPoints(gained);if(d.score>d.best)d.best=d.score;let levelUp=false;while(d.cleared>=d.level*6){d.level++;levelUp=true;const oldRows=d.rows,oldCols=d.cols;const nr=Math.min(14,oldRows+(d.level%2===0?1:0));const nc=Math.min(9,oldCols+(d.level%3===0?1:0));if(nr!==oldRows||nc!==oldCols){const next=Array(nr*nc).fill(null);for(let r=0;r<oldRows;r++)for(let c=0;c<oldCols;c++)next[r*nc+c]=d.board[r*oldCols+c];for(let k=0;k<next.length;k++)if(next[k]===null&&rand(100)<64)next[k]=1+rand(9);d.board=next;d.rows=nr;d.cols=nc;}}
+      if(!numberHasMove(d))addNumberRow();save();renderGame();showToast(levelUp?`Level ${d.level}! Das Spielfeld wächst.`:`+${gained} Punkte · Stark!`);
+    }else{d.selected=i;save();renderGame();showToast('Passt nicht – gleiche Zahl oder Summe 10.');}}
+  function addNumberRow(){const d=state.data.number;if(d.rows<14){const row=Array.from({length:d.cols},()=>1+rand(9));d.board.push(...row);d.rows++;d.addedRows++;}else{const nums=d.board.filter(v=>v!==null);const mixed=shuffle(nums);d.board=d.board.map(v=>v===null?null:mixed.pop()??(1+rand(9)));}if(!numberHasMove(d)){const open=d.board.findIndex(v=>v!==null);if(open>=0){const next=(open%d.cols===d.cols-1)?open-1:open+1;if(next>=0&&next<d.board.length){d.board[open]=5;d.board[next]=5;}}}}
+  function numberHint(){const d=state.data.number;for(let i=0;i<d.board.length;i++)for(let j=i+1;j<d.board.length;j++)if(adjacent(i,j,d.rows,d.cols)&&validPair(d.board[i],d.board[j])){d.selected=i;save();renderGame();showToast(`Tipp: ${d.board[i]} + ${d.board[j]}`);return;}addNumberRow();save();renderGame();showToast('Neue Zahlenreihe hinzugefügt.');}
+  function resetNumber(){const best=state.data.number.best;state.data.number=freshNumber();state.data.number.best=best;save();renderGame();showToast('Neue Number-Match-Runde gestartet.');}
+  function winningLine(b){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return lines.find(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])||[];}
+  function tttWinner(b){const l=winningLine(b);if(l.length)return b[l[0]];return b.every(Boolean)?'draw':null;}
+  function minimax(board,isMax){const w=tttWinner(board);if(w==='O')return 10;if(w==='X')return -10;if(w==='draw')return 0;let best=isMax?-Infinity:Infinity;for(let i=0;i<9;i++)if(!board[i]){board[i]=isMax?'O':'X';const val=minimax(board,!isMax);board[i]='';best=isMax?Math.max(best,val):Math.min(best,val);}return best;}
+  function cpuMove(){const d=state.data.ttt;if(d.finished||d.mode!=='cpu'||d.turn!=='O')return;let best=-Infinity,move=-1;for(let i=0;i<9;i++)if(!d.board[i]){d.board[i]='O';const val=minimax(d.board,false);d.board[i]='';if(val>best){best=val;move=i;}}if(move>=0)tttPlay(move);}
+  function tttPlay(i){const d=state.data.ttt;if(d.finished||d.board[i]||(d.mode==='cpu'&&d.turn==='O'))return;d.board[i]=d.turn;const w=tttWinner(d.board);if(w){d.finished=true;d.winner=w;if(w==='X'){d.winsX++;addPoints(100);}else if(w==='O')d.winsO++;else d.draws++;}else d.turn=d.turn==='X'?'O':'X';save();renderGame();if(!d.finished&&d.mode==='cpu'&&d.turn==='O')setTimeout(cpuMove,360);}
+  function resetTtt(){const d=state.data.ttt;d.board=Array(9).fill('');d.turn='X';d.winner=null;d.finished=false;save();renderGame();}
+  function toggleTttMode(){const d=state.data.ttt;d.mode=d.mode==='cpu'?'local':'cpu';resetTtt();showToast(d.mode==='cpu'?'Modus gegen Computer aktiviert.':'Zwei-Spieler-Modus aktiviert.');}
+  function startMemory(){const best=state.data.memory.best;state.data.memory=freshMemory();state.data.memory.best=best;save();renderGame();}
+  function memoryClick(i){const d=state.data.memory;if(d.finished||d.matched.includes(i)||d.selected.includes(i)||d.selected.length>=2)return;if(!d.startedAt)d.startedAt=Date.now();d.selected.push(i);if(d.selected.length===2){d.moves++;const [a,b]=d.selected;if(d.cards[a]===d.cards[b]){d.matched.push(a,b);d.selected=[];if(d.matched.length===16){d.finished=true;d.elapsed=Math.floor((Date.now()-d.startedAt)/1000);if(!d.best||d.elapsed<d.best)d.best=d.elapsed;addPoints(Math.max(20,500-d.moves*5));showToast('Perfekt! Alle Paare gefunden.');}}else{save();renderGame();clearTimeout(memoryMismatchTimer);memoryMismatchTimer=setTimeout(()=>{d.selected=[];save();if(state.activeGame==='memory')renderGame();},720);return;}}save();renderGame();}
+  function spawn2048(g){const empty=[];for(let i=0;i<g.length;i++)if(!g[i])empty.push(i);if(empty.length)g[empty[rand(empty.length)]]=Math.random()<.9?2:4;}
+  function canMove2048(g){if(g.some(v=>!v))return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const i=r*4+c;if(c<3&&g[i]===g[i+1])return true;if(r<3&&g[i]===g[i+4])return true;}return false;}
+  function move2048(dir){const d=state.data.g2048;if(d.over)return;const old=d.grid.slice(),next=old.slice();let gained=0;for(let line=0;line<4;line++){let ids=[];for(let k=0;k<4;k++){let r,c;if(dir==='left'){r=line;c=k;}if(dir==='right'){r=line;c=3-k;}if(dir==='up'){r=k;c=line;}if(dir==='down'){r=3-k;c=line;}ids.push(r*4+c);}let vals=ids.map(i=>old[i]).filter(Boolean),out=[];for(let k=0;k<vals.length;k++){if(vals[k]===vals[k+1]){const v=vals[k]*2;out.push(v);gained+=v;k++;}else out.push(vals[k]);}while(out.length<4)out.push(0);ids.forEach((idx,k)=>next[idx]=out[k]);}if(next.every((v,i)=>v===old[i]))return;d.grid=next;d.score+=gained;if(d.score>d.best)d.best=d.score;if(!d.won&&next.some(v=>v>=2048)){d.won=true;addPoints(500);}spawn2048(d.grid);d.over=!canMove2048(d.grid);addPoints(gained);save();renderGame();}
+  function reset2048(){const best=state.data.g2048.best;state.data.g2048=fresh2048();state.data.g2048.best=best;save();renderGame();}
+  function reactionClick(){const d=state.data.reaction;if(d.status==='idle'||d.status==='result'||d.status==='early'){d.status='waiting';d.delay=900+rand(2600);d.startedAt=0;save();renderGame();clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>{if(state.activeGame==='reaction'&&d.status==='waiting'){d.status='ready';d.startedAt=performance.now();save();renderGame();}},d.delay);return;}if(d.status==='waiting'){clearTimeout(reactionTimer);d.status='early';save();renderGame();return;}if(d.status==='ready'){d.last=Math.round(performance.now()-d.startedAt);if(!d.best||d.last<d.best)d.best=d.last;addPoints(Math.max(1,Math.round(250-d.last/3)));d.status='result';save();renderGame();}}
+  function startAim(){const d=state.data.aim;d.status='playing';d.hits=0;d.endsAt=Date.now()+20000;d.target=rand(25);save();renderGame();}
+  function aimClick(i){const d=state.data.aim;if(d.status!=='playing'||i!==d.target)return;if(Date.now()>=d.endsAt){finishAim();return;}d.hits++;d.target=rand(25);save();renderGame();}
+  function finishAim(){const d=state.data.aim;if(d.status!=='playing')return;d.status='done';d.endsAt=0;if(d.hits>d.best)d.best=d.hits;addPoints(d.hits*10);save();if(state.activeGame==='aim')renderGame();showToast(`${d.hits} Treffer!`);}
+  function restartCurrent(){const id=state.activeGame;if(id==='number')resetNumber();if(id==='ttt')resetTtt();if(id==='memory')startMemory();if(id==='2048')reset2048();if(id==='reaction'){clearTimeout(reactionTimer);state.data.reaction.status='idle';state.data.reaction.last=0;save();renderGame();}if(id==='aim'){state.data.aim.status='idle';state.data.aim.hits=0;save();renderGame();}}
+  function openSettings(){const root=$('#modalRoot');root.innerHTML=`<div class="modal-backdrop" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><h2 id="settingsTitle">Einstellungen</h2><button class="icon-btn" data-close="1" aria-label="Schließen">×</button></div><div class="setting-row"><div><strong>Animationen verringern</strong><small>Weniger Bewegung auf dem Bildschirm.</small></div><button class="switch ${state.settings.reducedMotion?'on':''}" data-setting="reducedMotion" aria-label="Animationen umschalten"></button></div><p class="settings-note">Deine Spielstände und Bestwerte werden automatisch auf diesem Gerät gespeichert.</p><div class="danger-zone"><div class="setting-row" style="border:0;padding:0 0 13px"><div><strong>Alle Spielstände löschen</strong><small>Diese Aktion kann nicht rückgängig gemacht werden.</small></div><button class="btn small danger" data-action="wipe">Daten löschen</button></div></div><button class="btn primary" style="width:100%;margin-top:12px" data-action="save-settings">Schließen</button></div></div>`;}
+  function closeModal(){ $('#modalRoot').innerHTML=''; }
+  function wipeData(){if(!confirm('Möchtest du wirklich alle Spielstände und Bestwerte auf diesem Gerät löschen?'))return;localStorage.removeItem(SAVE_KEY);state=defaults();closeModal();goHome();showToast('Alle lokalen Daten wurden zurückgesetzt.');}
+  function handleAction(action){if(action==='home')goHome();else if(action==='restart')restartCurrent();else if(action==='hint')numberHint();else if(action==='ttt-mode')toggleTttMode();else if(action==='ttt-reset')resetTtt();else if(action==='reaction-click')reactionClick();else if(action==='aim-start')startAim();else if(action==='save-settings'){const v=$('#nameInput')?.value.trim();if(v)state.profile.name=v.toUpperCase();save();closeModal();renderApp();showToast('Einstellungen gespeichert.');}else if(action==='wipe')wipeData();}
+  document.addEventListener('click',e=>{const game=e.target.closest('[data-game]');if(game){setActiveGame(game.dataset.game);return;}const nav=e.target.closest('[data-nav]');if(nav){const id=nav.dataset.nav;if(id==='home'||id==='all'||id==='scores'||id==='puzzle'||id==='quick'){state.activeGame=id;setNav(id);save();renderApp();}return;}const number=e.target.closest('[data-number]');if(number){numberClick(Number(number.dataset.number));return;}const ttt=e.target.closest('[data-ttt]');if(ttt){tttPlay(Number(ttt.dataset.ttt));return;}const mem=e.target.closest('[data-memory]');if(mem){memoryClick(Number(mem.dataset.memory));return;}const move=e.target.closest('[data-move2048]');if(move){move2048(move.dataset.move2048);return;}const aim=e.target.closest('[data-aim]');if(aim){aimClick(Number(aim.dataset.aim));return;}const act=e.target.closest('[data-action]');if(act){handleAction(act.dataset.action);return;}const setting=e.target.closest('[data-setting]');if(setting){const k=setting.dataset.setting;state.settings[k]=!state.settings[k];save();openSettings();document.body.classList.toggle('reduced-motion',state.settings.reducedMotion);return;}if(e.target.matches('[data-close]')){closeModal();return;}});
+  $('#settingsBtn').addEventListener('click',openSettings);if($('#sideSettings'))$('#sideSettings').addEventListener('click',openSettings);if($('#exploreBtn'))$('#exploreBtn').addEventListener('click',()=>{state.activeGame='all';setNav('home');save();renderApp();$('#gameSearch')?.focus();});
+  if($('#gameSearch'))$('#gameSearch').addEventListener('input',()=>renderDashboard());if($('#continueBtn'))$('#continueBtn').addEventListener('click',()=>{if(state.lastGame)setActiveGame(state.lastGame);else{state.activeGame='all';setNav('home');renderApp();}});
+  document.addEventListener('keydown',e=>{if(state.activeGame!=='2048'||e.target.matches('input,textarea'))return;const map={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};if(map[e.key]){e.preventDefault();move2048(map[e.key]);}});
+  // Periodic display updates; timestamps make timers survive page reloads.
+  clockTimer=setInterval(()=>{if(state.activeGame==='aim'&&state.data.aim.status==='playing'&&Date.now()>=state.data.aim.endsAt)finishAim();else if(state.activeGame==='memory'&&state.data.memory.startedAt&&!state.data.memory.finished){const el=$('#gameScreen .game-stat strong:nth-child(3)');if(el){const d=state.data.memory,sec=Math.floor((Date.now()-d.startedAt)/1000);const s=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');const stats=$$('#gameScreen .game-stat strong');if(stats[2])stats[2].textContent=s;}}},250);
+  function $$(sel){return Array.from(document.querySelectorAll(sel));}
+  // Recover a stale in-progress aim timer cleanly after a reload.
+  if(state.data.aim.status==='playing'&&state.data.aim.endsAt<=Date.now()){state.data.aim.status='done';state.data.aim.endsAt=0;}
+  if(state.data.aim.status==='playing'&&state.data.aim.endsAt>Date.now()){ /* The remaining time continues after reload. */ }
+  if(['all','puzzle','quick'].includes(state.activeGame))state.activeGame='home';
+  if(!['home','scores',...GAMES.map(g=>g.id)].includes(state.activeGame))state.activeGame='home';
+  setNav(['home','all','scores','puzzle','quick'].includes(state.activeGame)?state.activeGame:'home');
+  renderApp();save();
+})();
+</script>
+</body>
+</html>
