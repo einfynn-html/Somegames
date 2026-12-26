@@ -237,6 +237,13 @@
       .landing { border-radius: 24px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+    /* Leichtere Glasflächen für schnellere Darstellung, vor allem auf Mobilgeräten. */
+    body::before, body::after { filter: blur(58px); opacity: .12; }
+    .landing { -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%); }
+    .theme-toggle, .secondary-button, .fallback { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .modal-wrap { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .name-modal { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   </style>
 </head>
 <body>
@@ -255,6 +262,11 @@
     <div class="secondary-wrap">
       <a class="secondary-button" href="https://einfynn-html.github.io/ACE.NEX/" target="_blank" rel="noopener noreferrer">
         ACE.NEX öffnen <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="secondary-wrap">
+      <a class="secondary-button" href="https://einfynn-html.github.io/cardgamelokal/" target="_blank" rel="noopener noreferrer">
+        Cardgame Lokal öffnen <span aria-hidden="true">↗</span>
       </a>
     </div>
     <div class="player-note" id="playerNote" aria-live="polite"></div>
