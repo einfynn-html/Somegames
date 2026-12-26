@@ -1,222 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fb">
-  <meta name="description" content="Deine Spielesammlung – sechs kleine Spiele für zwischendurch.">
-  <title>Meine Spiele</title>
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Somegames und ACE.NEX – wähle dein Projekt.">
+  <title>Startseite</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f7f8fb;
-      --surface: rgba(255,255,255,.72);
-      --text: #202431;
-      --muted: #858b99;
-      --line: rgba(32,36,49,.10);
+      --bg: #f6f7fb;
+      --text: #171923;
+      --muted: #858a99;
+      --surface: rgba(255,255,255,.68);
+      --line: rgba(35,42,65,.09);
       --accent: #5878e8;
-      --accent-hover: #4567dd;
-      --shadow: 0 18px 60px rgba(27,39,76,.09);
+      --accent-2: #7792ff;
+      --shadow: 0 24px 80px rgba(32,45,92,.12);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #11131a;
-      --surface: rgba(30,34,46,.76);
-      --text: #f1f3f8;
-      --muted: #a0a6b5;
+      --bg: #10131b;
+      --text: #f1f3fa;
+      --muted: #9aa2b5;
+      --surface: rgba(30,35,49,.68);
       --line: rgba(235,240,255,.11);
-      --accent: #8ca3ff;
-      --accent-hover: #a2b3ff;
-      --shadow: 0 22px 70px rgba(0,0,0,.28);
+      --accent: #91a6ff;
+      --accent-2: #718cf2;
+      --shadow: 0 24px 85px rgba(0,0,0,.32);
     }
     * { box-sizing: border-box; }
-    html { min-height: 100%; }
+    html, body { min-height: 100%; }
     body {
       min-height: 100vh;
       margin: 0;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      padding: 28px;
       color: var(--text);
       background: var(--bg);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       transition: background .3s ease, color .3s ease;
-      overflow-x: hidden;
     }
     body::before, body::after {
       content: "";
       position: fixed;
       z-index: -1;
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       border-radius: 50%;
-      filter: blur(100px);
-      opacity: .14;
+      filter: blur(105px);
+      opacity: .16;
       pointer-events: none;
     }
-    body::before { top: -260px; left: -180px; background: #8299ff; }
-    body::after { right: -230px; bottom: -270px; background: #b49bff; }
-    a { color: inherit; text-decoration: none; }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-
-    .topbar {
-      width: min(1120px, calc(100% - 48px));
-      height: 76px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
+    body::before { top: -260px; left: -180px; background: #8ba2ff; }
+    body::after { right: -230px; bottom: -270px; background: #c1a4ff; }
+    a { color: inherit; }
+    .theme-toggle {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--muted);
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 8px 26px rgba(25,35,70,.06);
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform .2s ease, color .2s ease, border-color .2s ease;
     }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 780; letter-spacing: -.035em; }
-    .brand-mark {
-      width: 30px; height: 30px; display: grid; place-items: center;
-      color: #fff; border-radius: 10px; background: var(--accent);
-      box-shadow: 0 5px 15px rgba(88,120,232,.23); font-size: 15px;
-    }
-    .top-actions { display: flex; align-items: center; gap: 10px; }
-    .name-pill, .theme-button, .github-link {
-      min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
-      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 650;
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      transition: border-color .2s ease, color .2s ease, transform .2s ease;
-    }
-    .theme-button:hover, .github-link:hover { color: var(--text); border-color: var(--accent); transform: translateY(-1px); }
-    .name-pill[hidden] { display: none; }
-
-    main { flex: 1; width: 100%; display: grid; place-items: center; padding: 50px 24px 70px; }
-    .welcome {
-      width: min(620px, 100%);
-      padding: clamp(30px, 6vw, 58px);
+    .theme-toggle:hover { transform: translateY(-2px); color: var(--text); border-color: var(--accent); }
+    .landing {
+      width: min(460px, 100%);
+      padding: clamp(30px, 7vw, 52px) clamp(24px, 6vw, 46px);
       text-align: center;
       border: 1px solid var(--line);
       border-radius: 30px;
       background: var(--surface);
-      backdrop-filter: blur(24px) saturate(135%);
-      -webkit-backdrop-filter: blur(24px) saturate(135%);
-      box-shadow: var(--shadow);
-      animation: enter .65s cubic-bezier(.2,.8,.2,1) both;
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      backdrop-filter: blur(28px) saturate(140%);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.45);
+      animation: arrive .7s cubic-bezier(.2,.8,.2,1) both;
     }
-    .eyebrow { margin-bottom: 18px; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(38px, 7vw, 62px); line-height: 1.04; letter-spacing: -.065em; font-weight: 790; }
-    h1 span { display: block; color: var(--accent); }
-    .intro { max-width: 410px; margin: 18px auto 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-    .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
-    .play-button {
-      min-width: 170px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-      padding: 0 20px; border: 0; border-radius: 14px; color: #fff;
-      background: var(--accent); box-shadow: 0 9px 24px rgba(88,120,232,.23);
-      font-size: 13px; font-weight: 760; transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    .mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 25px;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--accent-2), var(--accent));
+      box-shadow: 0 10px 24px rgba(88,120,232,.28);
+      font-weight: 850;
+      font-size: 21px;
     }
-    .play-button:hover { transform: translateY(-2px); background: var(--accent-hover); box-shadow: 0 13px 30px rgba(88,120,232,.30); }
-    .play-button:active { transform: translateY(0) scale(.98); }
-    .download-link { color: var(--muted); font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
-    .download-link:hover { color: var(--accent); }
-    .meta { margin-top: 27px; color: var(--muted); font-size: 11px; letter-spacing: .01em; }
-
+    h1 { margin: 0; font-size: clamp(34px, 7vw, 48px); line-height: 1.05; letter-spacing: -.065em; font-weight: 790; }
+    .subtitle { margin: 12px 0 31px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .main-link {
+      min-height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 23px;
+      border: 0;
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      box-shadow: 0 12px 28px rgba(88,120,232,.27);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 760;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .main-link:hover { transform: translateY(-3px); filter: brightness(1.04); box-shadow: 0 17px 36px rgba(88,120,232,.34); }
+    .main-link:active { transform: translateY(-1px) scale(.99); }
+    .secondary-wrap { margin-top: 21px; }
+    .secondary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .secondary-link:hover { color: var(--accent); }
+    .player-note { min-height: 16px; margin-top: 19px; color: var(--muted); font-size: 11px; }
     .fallback {
-      display: none; width: min(620px, 100%); margin: 18px auto 0; padding: 17px 19px;
-      border: 1px solid var(--line); border-radius: 18px; background: var(--surface);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow);
-      animation: enter .35s ease both;
+      display: none;
+      width: min(460px, 100%);
+      margin: 16px auto 0;
+      padding: 14px 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--muted);
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      animation: arrive .3s ease both;
+      font-size: 12px;
+      line-height: 1.55;
     }
     .fallback.show { display: block; }
-    .fallback strong { display: block; margin-bottom: 5px; font-size: 13px; }
-    .fallback p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .fallback-links { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 12px; font-size: 11px; font-weight: 750; }
-    .fallback-links a { color: var(--accent); }
-    footer { padding: 0 24px 24px; text-align: center; color: var(--muted); font-size: 11px; }
-    .api-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; opacity: .8; }
-    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #40b987; }
-
+    .fallback strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .fallback a { color: var(--accent); font-weight: 750; text-decoration: none; }
+    .fallback a:hover { text-decoration: underline; }
     .modal-wrap {
-      position: fixed; z-index: 20; inset: 0; display: none; place-items: center; padding: 20px;
-      background: rgba(20,25,40,.22); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(18,23,39,.26);
+      -webkit-backdrop-filter: blur(15px);
+      backdrop-filter: blur(15px);
     }
     .modal-wrap.open { display: grid; animation: fade .18s ease both; }
     .name-modal {
-      position: relative; width: min(410px, 100%); padding: 32px;
-      border: 1px solid var(--line); border-radius: 25px; background: var(--surface);
-      box-shadow: 0 28px 90px rgba(18,28,58,.22); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
-      animation: modal-in .35s cubic-bezier(.2,.8,.2,1) both;
+      position: relative;
+      width: min(390px, 100%);
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      color: var(--text);
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(28px);
+      box-shadow: 0 28px 90px rgba(18,28,58,.24);
+      animation: modal-in .3s cubic-bezier(.2,.8,.2,1) both;
     }
-    .name-modal h2 { margin: 0; font-size: 27px; letter-spacing: -.05em; }
-    .name-modal p { margin: 9px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .name-modal h2 { margin: 0; font-size: 25px; letter-spacing: -.05em; }
+    .name-modal p { margin: 9px 0 19px; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .name-modal label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
     .name-modal input {
-      width: 100%; height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px;
-      outline: none; color: var(--text); background: rgba(128,140,170,.07); font-size: 14px;
+      width: 100%;
+      height: 47px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      color: var(--text);
+      background: rgba(128,140,170,.08);
+      font: inherit;
+      font-size: 14px;
     }
     .name-modal input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(88,120,232,.12); }
-    .name-modal .play-button { width: 100%; margin-top: 13px; }
-    .close-button { position: absolute; top: 13px; right: 14px; width: 31px; height: 31px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; font-size: 20px; }
-    .close-button:hover { color: var(--text); background: rgba(128,140,170,.10); }
-
-    @keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-submit {
+      width: 100%;
+      min-height: 47px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .close-modal { position: absolute; top: 11px; right: 13px; border: 0; color: var(--muted); background: transparent; font-size: 22px; cursor: pointer; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes modal-in { from { opacity: 0; transform: translateY(13px) scale(.98); } to { opacity: 1; transform: none; } }
-    @media (max-width: 560px) {
-      .topbar { width: calc(100% - 28px); height: 66px; }
-      .github-link { display: none; }
-      main { padding: 28px 14px 48px; }
-      .welcome { padding: 34px 22px; border-radius: 23px; }
-      .actions { flex-direction: column; gap: 14px; }
-      .play-button { width: 100%; }
-      .name-modal { padding: 28px 22px; }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+    @media (max-width: 520px) {
+      body { padding: 18px; }
+      .theme-toggle { top: 14px; right: 14px; }
+      .landing { border-radius: 24px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Startseite"><span class="brand-mark">✓</span><span>MEINE SPIELE</span></a>
-    <div class="top-actions">
-      <span class="name-pill" id="playerPill" hidden>♙ <span id="playerPillName"></span></span>
-      <button class="theme-button" id="themeToggle" type="button" aria-label="Darstellung wechseln"><span id="themeIcon">☾</span><span id="themeLabel">Dark</span></button>
-      <a class="github-link" href="https://github.com/einfynn-html/Somegames" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-  </header>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln"><span id="themeIcon" aria-hidden="true">☾</span></button>
 
-  <main>
-    <div>
-      <section class="welcome" aria-labelledby="heroTitle">
-        <div class="eyebrow">DEINE SPIELESAMMLUNG</div>
-        <h1 id="heroTitle">Zeit für eine<span>kleine Pause.</span></h1>
-        <p class="intro" id="heroCopy">Sechs kleine Spiele für zwischendurch. Such dir eins aus und leg direkt los.</p>
-        <div class="actions">
-          <button class="play-button" id="playButton" type="button">Spielen <span aria-hidden="true">→</span></button>
-          <a class="download-link" href="./spiele.html" download="Meine-Spiele.html">Spiel-Datei herunterladen</a>
-        </div>
-        <div class="meta">6 Spiele <span aria-hidden="true">·</span> persönliche Bestwerte <span aria-hidden="true">·</span> lokal gespeichert</div>
-      </section>
+  <main class="landing" aria-labelledby="pageTitle">
+    <div class="mark" aria-hidden="true">✓</div>
+    <h1 id="pageTitle">Willkommen.</h1>
+    <p class="subtitle" id="subtitle">Wähle aus, wohin du möchtest.</p>
 
-      <section class="fallback" id="fallbackPanel" aria-live="polite">
-        <strong>Die GitHub-API ist gerade nicht erreichbar.</strong>
-        <p>Du kannst die Spielesammlung trotzdem direkt öffnen oder als einzelne HTML-Datei herunterladen.</p>
-        <div class="fallback-links">
-          <a href="./spiele.html" download="Meine-Spiele.html">Spiel herunterladen ↓</a>
-          <a href="./spiele.html" target="_blank" rel="noopener">Online öffnen ↗</a>
-          <a href="https://raw.githubusercontent.com/einfynn-html/Somegames/main/spiele.html" target="_blank" rel="noopener">GitHub-Datei ↗</a>
-        </div>
-      </section>
+    <!-- Der Link zeigt auf die gewünschte öffentliche Somegames-Adresse.
+         Auf dieser Startseite führt der Klick direkt zur Spiele-Datei. -->
+    <a class="main-link" id="somegamesLink" href="https://einfynn-html.github.io/Somegames/">
+      Somegames <span aria-hidden="true">→</span>
+    </a>
+    <div class="secondary-wrap">
+      <a class="secondary-link" href="https://einfynn-html.github.io/ACE.NEX/" target="_blank" rel="noopener noreferrer">ACE.NEX <span aria-hidden="true">↗</span></a>
     </div>
+    <div class="player-note" id="playerNote" aria-live="polite"></div>
+
+    <section class="fallback" id="fallbackPanel" aria-live="polite">
+      <strong>Die GitHub-API ist gerade nicht verfügbar.</strong>
+      Du kannst Somegames trotzdem direkt als HTML-Datei öffnen oder herunterladen:<br>
+      <a href="./spiele.html" target="_blank" rel="noopener">Online öffnen</a>
+      &nbsp;·&nbsp;
+      <a href="./spiele.html" download="Somegames.html">HTML herunterladen</a>
+    </section>
   </main>
-
-  <footer>
-    <div>Meine Spiele · Viel Spaß beim Spielen!</div>
-    <div class="api-status" id="apiStatus"><i class="status-dot"></i><span>Verbindung wird geprüft …</span></div>
-  </footer>
 
   <div class="modal-wrap" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
     <form class="name-modal" id="nameForm">
-      <button class="close-button" type="button" id="closeNameModal" aria-label="Schließen">×</button>
-      <div class="eyebrow">DEIN PROFIL</div>
+      <button class="close-modal" type="button" id="closeNameModal" aria-label="Schließen">×</button>
       <h2 id="nameTitle">Wie dürfen wir dich nennen?</h2>
-      <p>Gib deinen Namen ein. Wir begrüßen dich beim Start der Spielesammlung persönlich. Du kannst ihn später in den Einstellungen ändern.</p>
+      <p>Gib deinen Namen ein. Beim Start von Somegames begrüßen wir dich dann persönlich. Du kannst ihn später in den Spieleinstellungen ändern.</p>
       <label for="nameInput">DEIN NAME</label>
       <input id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="z. B. Alex" required>
-      <button class="play-button" type="submit">Weiter zum Spielen <span aria-hidden="true">→</span></button>
+      <button class="modal-submit" type="submit">Weiter zu Somegames →</button>
     </form>
   </div>
 
@@ -225,87 +265,79 @@
       'use strict';
       const PROFILE_KEY = 'mono_arcade_profile_name_v1';
       const SAVE_KEY = 'mono_arcade_save_v1';
-      const GAME_FILE = './spiele.html';
-      const $ = selector => document.querySelector(selector);
-      const fallback = $('#fallbackPanel');
+      const GAME_FILE = './spiele.html?intro=1';
+      const $ = id => document.getElementById(id);
+      const modal = $('nameModal');
+      const fallback = $('fallbackPanel');
 
       function readProfile() {
         try {
-          const direct = localStorage.getItem(PROFILE_KEY);
-          if (direct && direct.trim()) return direct.trim().slice(0, 24);
+          const direct = (localStorage.getItem(PROFILE_KEY) || '').trim();
+          if (direct) return direct.slice(0, 24);
           const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-          const name = saved && saved.profile && typeof saved.profile.name === 'string' ? saved.profile.name.trim() : '';
-          if (name && name !== 'PLAYER 01') {
-            localStorage.setItem(PROFILE_KEY, name.slice(0, 24));
-            return name.slice(0, 24);
+          const legacy = saved && saved.profile && typeof saved.profile.name === 'string' ? saved.profile.name.trim() : '';
+          if (legacy && legacy !== 'PLAYER 01') {
+            localStorage.setItem(PROFILE_KEY, legacy.slice(0, 24));
+            return legacy.slice(0, 24);
           }
-        } catch (error) { /* Storage can be disabled; the page remains usable. */ }
+        } catch (error) { /* Die Seite bleibt auch ohne lokalen Speicher nutzbar. */ }
         return '';
       }
 
-      function storeProfile(name) {
-        const clean = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
-        if (!clean) return false;
+      function saveProfile(value) {
+        const name = String(value || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+        if (!name) return false;
         try {
-          localStorage.setItem(PROFILE_KEY, clean);
+          localStorage.setItem(PROFILE_KEY, name);
           const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
           if (saved && saved.profile) {
-            saved.profile.name = clean;
+            saved.profile.name = name;
             localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
           }
-        } catch (error) { /* The game can still launch without persistent storage. */ }
+        } catch (error) { /* Der Spielstart funktioniert weiterhin. */ }
         return true;
       }
 
-      function showProfile(name) {
-        if (!name) return;
-        $('#heroTitle').innerHTML = 'Schön, dass du da bist,<span></span>';
-        $('#heroTitle').querySelector('span').textContent = name + '.';
-        $('#heroCopy').textContent = 'Deine Spiele und Bestwerte warten schon auf dich. Bereit für eine Runde?';
-        $('#playerPillName').textContent = name;
-        $('#playerPill').hidden = false;
-      }
-
-      function launch() { location.href = GAME_FILE + '?intro=1'; }
       function openNameModal() {
-        $('#nameModal').classList.add('open');
-        const input = $('#nameInput');
-        input.value = readProfile();
-        window.setTimeout(() => input.focus(), 80);
+        modal.classList.add('open');
+        $('nameInput').value = readProfile();
+        window.setTimeout(() => $('nameInput').focus(), 70);
       }
       function closeNameModal() {
-        if (readProfile()) $('#nameModal').classList.remove('open');
+        if (readProfile()) modal.classList.remove('open');
       }
+      function launchGame() { window.location.href = GAME_FILE; }
 
-      $('#playButton').addEventListener('click', () => {
-        if (!readProfile()) { openNameModal(); return; }
-        launch();
-      });
-      $('#nameForm').addEventListener('submit', event => {
+      $('somegamesLink').addEventListener('click', event => {
+        // Die angegebene Somegames-Adresse ist zugleich diese GitHub-Pages-Startseite.
+        // Deshalb führt der Hauptlink von hier aus zur eigentlichen Spiele-Datei.
         event.preventDefault();
-        const name = $('#nameInput').value.trim();
-        if (!name) { $('#nameInput').focus(); return; }
-        if (storeProfile(name)) {
-          showProfile(name);
-          $('#nameModal').classList.remove('open');
-          launch();
-        }
+        const existing = readProfile();
+        if (!existing) { openNameModal(); return; }
+        launchGame();
       });
-      $('#closeNameModal').addEventListener('click', closeNameModal);
-      $('#nameModal').addEventListener('click', event => { if (event.target === $('#nameModal')) closeNameModal(); });
+      $('nameForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const value = $('nameInput').value;
+        if (!saveProfile(value)) { $('nameInput').focus(); return; }
+        modal.classList.remove('open');
+        launchGame();
+      });
+      $('closeNameModal').addEventListener('click', closeNameModal);
+      modal.addEventListener('click', event => { if (event.target === modal) closeNameModal(); });
       document.addEventListener('keydown', event => { if (event.key === 'Escape') closeNameModal(); });
 
       let theme = 'light';
       try {
         const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
         if (saved && saved.settings && saved.settings.theme === 'dark') theme = 'dark';
-      } catch (error) { /* Keep light mode as the default. */ }
+      } catch (error) { /* Hell ist Standard. */ }
       function applyTheme() {
         document.documentElement.dataset.theme = theme;
-        $('#themeIcon').textContent = theme === 'dark' ? '☀' : '☾';
-        $('#themeLabel').textContent = theme === 'dark' ? 'Hell' : 'Dark';
+        $('themeIcon').textContent = theme === 'dark' ? '☀' : '☾';
+        $('themeToggle').title = theme === 'dark' ? 'Hellen Modus aktivieren' : 'Dark Mode aktivieren';
       }
-      function toggleTheme() {
+      $('themeToggle').addEventListener('click', () => {
         theme = theme === 'dark' ? 'light' : 'dark';
         applyTheme();
         try {
@@ -315,16 +347,17 @@
             saved.settings.theme = theme;
             localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
           }
-        } catch (error) { /* Theme still changes for this visit. */ }
-      }
-      $('#themeToggle').addEventListener('click', toggleTheme);
+        } catch (error) { /* Das Theme bleibt für diesen Aufruf aktiv. */ }
+      });
       applyTheme();
 
-      const existingName = readProfile();
-      if (existingName) showProfile(existingName);
+      const profile = readProfile();
+      if (profile) {
+        $('subtitle').textContent = 'Schön, dass du da bist, ' + profile + '.';
+        $('playerNote').textContent = 'Profil: ' + profile;
+      }
 
       async function checkGithubApi() {
-        const status = $('#apiStatus').querySelector('span');
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 4200);
         try {
@@ -333,18 +366,11 @@
             cache: 'no-store',
             signal: controller.signal
           });
-          if (response.status === 403) throw new Error('rate-limit');
-          if (!response.ok) throw new Error('api-unavailable');
+          if (response.status === 403 || response.status === 429 || !response.ok) throw new Error('api-unavailable');
           const data = await response.json();
           const remaining = Number(data && data.resources && data.resources.core && data.resources.core.remaining);
-          if (Number.isFinite(remaining) && remaining <= 0) {
-            status.textContent = 'GitHub-API-Limit erreicht · Download verfügbar';
-            fallback.classList.add('show');
-          } else {
-            status.textContent = 'Spiele sind online verfügbar';
-          }
+          if (Number.isFinite(remaining) && remaining <= 0) fallback.classList.add('show');
         } catch (error) {
-          status.textContent = 'API nicht verfügbar · Offline-Datei bereit';
           fallback.classList.add('show');
         } finally {
           window.clearTimeout(timeout);
